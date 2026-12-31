@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora de Cds y Vinilos Web</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; background-color: #E2E8F0; color: #1A365D; }
+    header { background-color: #1A365D; color: #E2E8F0; padding: 14px 24px; border-bottom: 4px solid #ECC94B; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 42px; height: 42px; border-radius: 50%; background-color: #2B6CB0; border: 2px solid #ECC94B; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #ECC94B; }
+    .brand h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+    .badge { background-color: #3182CE; color: #E2E8F0; font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+    .brand small { display: block; color: #CBD5E1; font-size: 13px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-btn { border: none; padding: 8px 14px; border-radius: 999px; font-weight: bold; cursor: pointer; font-size: 14px; background-color: #2B6CB0; color: #E2E8F0; }
+    .pill-btn.yellow { background-color: #ECC94B; color: #1A365D; }
+    .pill-btn.active { outline: 2px solid #E2E8F0; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 24px; background-color: #CBD5E1; border-bottom: 1px solid #94A3B8; }
+    .tab-btn { border: none; padding: 8px 12px; cursor: pointer; background-color: #63B3ED; color: #1A365D; font-weight: bold; border-radius: 6px; font-size: 14px; }
+    .tab-btn.active { background-color: #ECC94B; }
+    main { max-width: 1360px; margin: 0 auto; padding: 20px 24px; }
+    .panel { display: none; background-color: #D8E0E8; padding: 18px; border-radius: 10px; border: 1px solid #94A3B8; }
+    .panel.active { display: block; }
+    .filter-card { background-color: #CBD5E0; border: 1px solid #94A3B8; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .filter-row input[type="text"] { flex: 1 1 280px; padding: 9px 12px; border-radius: 8px; border: 1px solid #64748B; background-color: #E2E8F0; color: #1A365D; font-size: 15px; }
+    .filter-row select { padding: 9px 12px; border-radius: 8px; border: 1px solid #94A3B8; background-color: #CBD5E1; color: #1A365D; font-size: 14px; }
+    .view-toggle { display: inline-flex; border: 1px solid #1A365D; border-radius: 8px; overflow: hidden; }
+    .view-toggle button { border: none; padding: 8px 12px; cursor: pointer; font-weight: bold; font-size: 14px; background-color: #CBD5E1; color: #1A365D; }
+    .view-toggle button.active { background-color: #1A365D; color: #E2E8F0; }
+    .meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 14px; color: #334155; }
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid #94A3B8; background-color: #CBD5E0; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background-color: #1A365D; color: #E2E8F0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 10px; text-align: left; white-space: nowrap; }
+    td { padding: 10px; border-bottom: 1px solid #94A3B8; font-size: 14px; vertical-align: middle; }
+    tr:hover td { background-color: #CBD5E1; }
+    .num { font-weight: bold; color: #1A365D; white-space: nowrap; }
+    .cover { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; border: 1px solid #94A3B8; background-color: #CBD5E1; display: block; }
+    .sub { display: block; font-size: 13px; color: #475569; margin-top: 2px; }
+    .chip { display: inline-block; background-color: #BFDBFE; color: #1E3A8A; padding: 3px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .year-link { color: #2B6CB0; font-weight: 600; white-space: nowrap; }
+    .actions { display: flex; gap: 6px; white-space: nowrap; }
+    .btn-edit { background-color: #2B6CB0; color: #E2E8F0; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-del { background-color: #FECACA; color: #991B1B; border: 1px solid #F87171; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .card { background-color: #CBD5E0; border: 1px solid #94A3B8; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; background-color: #94A3B8; }
+    .card-title { font-weight: bold; font-size: 15px; }
+    .card-artist { font-size: 14px; color: #334155; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .toolbar input, .toolbar select { padding: 8px 10px; border-radius: 6px; border: 1px solid #94A3B8; background-color: #E2E8F0; color: #1A365D; font-size: 14px; }
+    .btn-primary { background-color: #2B6CB0; color: #E2E8F0; border: none; padding: 9px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-warn { background-color: #ECC94B; color: #1A365D; border: none; padding: 9px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .note { font-size: 14px; color: #334155; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .stat-box { background-color: #CBD5E0; border: 1px solid #94A3B8; border-radius: 8px; padding: 12px; }
+    .stat-box h3 { margin: 0 0 8px; font-size: 14px; color: #1A365D; }
+    .stat-list { list-style: none; padding: 0; margin: 0; font-size: 14px; max-height: 280px; overflow-y: auto; }
+    .stat-list > li { border-bottom: 1px solid #94A3B8; }
+    .stat-row-btn { width: 100%; background: transparent; border: none; color: #1A365D; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 2px; font-size: 14px; text-align: left; }
+    .stat-row-btn:hover { background-color: #D8E0E8; }
+    .stat-albums { list-style: none; margin: 0 0 8px; padding: 6px 8px; background-color: #E2E8F0; border: 1px solid #94A3B8; border-radius: 6px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; max-height: 180px; overflow-y: auto; }
+    .tree-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .tree-node { background-color: #CBD5E0; border: 1px solid #94A3B8; border-left: 5px solid #1A365D; border-radius: 10px; padding: 12px; }
+    .tree-node.active-focus { border-left-color: #ECC94B; box-shadow: 0 0 0 2px #63B3ED; }
+    .tree-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: bold; font-size: 15px; margin-bottom: 8px; }
+    .tree-head-actions { display: flex; gap: 6px; align-items: center; }
+    .tree-genre-albums { list-style: none; margin: 0 0 10px; padding: 8px 10px; background-color: #E2E8F0; border: 1px solid #94A3B8; border-radius: 6px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; max-height: 260px; overflow-y: auto; }
+    .tree-branches { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid #2B6CB0; display: flex; flex-direction: column; gap: 6px; }
+    .tree-branch-item { background-color: #D8E0E8; border: 1px solid #94A3B8; border-radius: 6px; overflow: hidden; }
+    .tree-branch { width: 100%; background: transparent; border: none; color: #1A365D; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; font-size: 14px; text-align: left; }
+    .tree-branch:hover { background-color: #CBD5E1; }
+    .tree-branch::before { content: "↳ "; color: #2B6CB0; font-weight: bold; margin-right: 4px; }
+    .tree-albums { list-style: none; margin: 0; padding: 6px 10px 8px 22px; background-color: #E2E8F0; border-top: 1px solid #94A3B8; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+    .tree-album-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tree-album-btn { background-color: #2B6CB0; color: #E2E8F0; border: none; padding: 3px 8px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .links-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .link-btn { display: inline-block; background-color: #1A365D; color: #E2E8F0; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; font-size: 14px; border: 1px solid #ECC94B; }
+    .lookup-card { background-color: #CBD5E0; border: 1px solid #94A3B8; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    dialog { border: 1px solid #94A3B8; border-radius: 10px; background-color: #CBD5E0; color: #1A365D; padding: 18px; max-width: 580px; width: 95%; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid label { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; gap: 4px; }
+    .form-grid input, .form-grid select { padding: 7px 9px; border-radius: 6px; border: 1px solid #94A3B8; background-color: #E2E8F0; font-size: 14px; }
+    .full { grid-column: 1 / -1; }
+    .alert-box { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid #ECC94B; background-color: #FEF08A; color: #713F12; font-size: 13px; }
+    .alert-box.ok { border-color: #4ADE80; background-color: #BBF7D0; color: #14532D; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">CD</div>
+      <div>
+        <h1>Bitácora de Cds y Vinilos <span class="badge">v2.2</span></h1>
+        <small id="headerSubtitle">0 álbumes catalogados • Orden alfabético y cronológico</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn yellow active" data-jump="catalogo">Catálogo <span id="headerCount">0</span></button>
+      <button class="pill-btn" data-jump="estadisticas">Estadísticas</button>
+      <button class="pill-btn" data-jump="respaldos">Backups</button>
+      <button class="pill-btn yellow" id="newAlbumBtn" type="button">+ Nuevo Album</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="catalogo">1. Catálogo</button>
+    <button class="tab-btn" data-tab="enlaces">2. Enlaces y Consulta Externa</button>
+    <button class="tab-btn" data-tab="discografia">3. Discográficas y Edición</button>
+    <button class="tab-btn" data-tab="generos">4. Árbol de Géneros</button>
+    <button class="tab-btn" data-tab="deseos">5. Lista de Deseos</button>
+    <button class="tab-btn" data-tab="respaldos">6. Backups</button>
+  </nav>
+
+  <main>
+    <section id="catalogo" class="panel active">
+      <h2>Catálogo</h2>
+      <div class="filter-card">
+        <div class="filter-row">
+          <input type="text" id="searchInput" placeholder="Buscar por # orden, artista, título, año, década (ej. 1970), género, discográfica..." />
+          <select id="filterRepeated">
+            <option value="">Repetido: Todos</option>
+            <option value="Sí">Repetido: Sí</option>
+            <option value="No">Repetido: No</option>
+          </select>
+          <select id="filterFormat">
+            <option value="">Formato: Todos</option>
+          </select>
+          <div class="view-toggle">
+            <button id="gridBtn" type="button">Cuadrícula</button>
+            <button id="listBtn" type="button" class="active">Lista</button>
+          </div>
+        </div>
+        <div class="meta-row">
+          <span id="countInfo">Mostrando la colección completa: 0 álbumes</span>
+          <span>Orden: <strong>Artista (sin artículos iniciales) → Fecha (dd/mm/aaaa)</strong></span>
+        </div>
+      </div>
+
+      <div id="listView" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Portada</th>
+              <th>Artista</th>
+              <th>Título</th>
+              <th>Año</th>
+              <th>Género / Subgénero</th>
+              <th>Formato</th>
+              <th>Edición</th>
+              <th>Repetido</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+      <div id="gridView" class="grid-view" style="display:none;"></div>
+    </section>
+
+    <section id="estadisticas" class="panel">
+      <h2>Estadísticas Individuales y Cruzadas</h2>
+      <p class="note">Hacé clic en cualquier fila individual para desplegar o contraer sus álbumes.</p>
+      <div class="stats-grid">
+        <div class="stat-box"><h3>Año</h3><ul id="statYear" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Décadas</h3><ul id="statDecades" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Discográfica</h3><ul id="statLabels" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Edición</h3><ul id="statEditions" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Formato</h3><ul id="statFormats" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Género</h3><ul id="statGenres" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Motivo</h3><ul id="statMotives" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Repetido</h3><ul id="statRepeated" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Subgénero</h3><ul id="statSubgenres" class="stat-list"></ul></div>
+      </div>
+      <div class="filter-card">
+        <div class="toolbar">
+          <label class="note">Variable fila:
+            <select id="crossVarA">
+              <option value="anio">Año</option>
+              <option value="decada">Décadas</option>
+              <option value="discografica">Discográfica</option>
+              <option value="edicion">Edición</option>
+              <option value="formato">Formato</option>
+              <option value="genero" selected>Género</option>
+              <option value="motivo">Motivo</option>
+              <option value="repetido">Repetido</option>
+              <option value="subgenero">Subgénero</option>
+            </select>
+          </label>
+          <label class="note">Variable columna:
+            <select id="crossVarB">
+              <option value="anio">Año</option>
+              <option value="decada">Décadas</option>
+              <option value="discografica">Discográfica</option>
+              <option value="edicion">Edición</option>
+              <option value="formato" selected>Formato</option>
+              <option value="genero">Género</option>
+              <option value="motivo">Motivo</option>
+              <option value="repetido">Repetido</option>
+              <option value="subgenero">Subgénero</option>
+            </select>
+          </label>
+        </div>
+        <div id="crossTableWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="enlaces" class="panel">
+      <h2>Enlaces y Consulta Externa</h2>
+      <p class="note">Elegí un álbum o separá Artista/Banda y Álbum para consultar historia, discografía, videos y letras.</p>
+      <div class="lookup-card">
+        <div class="toolbar">
+          <select id="lookupAlbumSelect" style="min-width:320px;">
+            <option value="">Seleccioná un álbum...</option>
+          </select>
+          <button id="copyLookupBtn" class="btn-warn" type="button">Copiar consulta</button>
+          <button id="jumpCatalogBtn" class="btn-primary" type="button">Ver en catálogo</button>
+          <button id="editLookupBtn" class="btn-edit" type="button">Editar álbum</button>
+        </div>
+        <div class="toolbar" style="margin-bottom:0;">
+          <input type="text" id="lookupArtistInput" placeholder="Artista o banda..." style="min-width:240px;" />
+          <input type="text" id="lookupAlbumInput" placeholder="Título del álbum..." style="min-width:260px;" />
+        </div>
+        <p id="lookupStatus" class="note" style="margin:8px 0 0;"></p>
+      </div>
+
+      <h3 style="margin:12px 0 8px; font-size:15px;">Historia y Contexto (Wikipedia en Español)</h3>
+      <div class="links-grid">
+        <a id="linkWikiAlbum" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://es.wikipedia.org/w/index.php?search=">Wikipedia (Álbum)</a>
+        <a id="linkWikiArtist" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://es.wikipedia.org/w/index.php?search=">Wikipedia (Artista / Banda)</a>
+      </div>
+
+      <h3 style="margin:12px 0 8px; font-size:15px;">Catálogos, Escucha y Letras</h3>
+      <div class="links-grid">
+        <a id="linkDiscogs" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://www.discogs.com/">Discogs</a>
+        <a id="linkMusicBrainz" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://musicbrainz.org/">MusicBrainz</a>
+        <a id="linkAllMusic" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://www.allmusic.com/">AllMusic</a>
+        <a id="linkYouTube" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/">YouTube</a>
+        <a id="linkGenius" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://genius.com/">Genius / Letras</a>
+        <a id="linkCoverSearch" class="link-btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?tbm=isch">Buscar portada</a>
+      </div>
+    </section>
+
+    <section id="discografia" class="panel">
+      <h2>Discográficas y Edición</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><h3>Discográficas (cantidad y %)</h3><ul id="discLabels" class="stat-list"></ul></div>
+        <div class="stat-box"><h3>Edición / Países (cantidad y %)</h3><ul id="discEditions" class="stat-list"></ul></div>
+      </div>
+    </section>
+
+    <section id="generos" class="panel">
+      <h2>Árbol de Géneros (Ramas Género → Subgénero)</h2>
+      <p class="note">Podés desplegar los álbumes de un género (ej. Blues) o de un subgénero (ej. Blues Chicago) por separado.</p>
+      <div class="toolbar">
+        <select id="treeGenreFilter">
+          <option value="">Todos los géneros</option>
+        </select>
+        <button id="toggleAllTreesBtn" class="btn-primary" type="button">Expandir / Contraer todo</button>
+      </div>
+      <div id="genreTreeWrap" class="tree-grid"></div>
+    </section>
+
+    <section id="deseos" class="panel">
+      <h2>Lista de Deseos</h2>
+      <form id="wishForm" class="toolbar">
+        <input type="text" id="wishArtist" placeholder="Artista o banda" required />
+        <input type="text" id="wishTitle" placeholder="Título del álbum" required />
+        <input type="text" id="wishFormat" list="dlFormatos" placeholder="Formato (CD / Vinilo)" />
+        <input type="text" id="wishNotes" placeholder="Nota / edición" />
+        <button type="submit" class="btn-primary">Agregar a deseos</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Artista</th>
+              <th>Título</th>
+              <th>Formato</th>
+              <th>Nota</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="wishBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="respaldos" class="panel">
+      <h2>Backups</h2>
+      <p class="note">Carpeta local de referencia: <code>Respaldos</code>. Guardado automático local activo.</p>
+      <div class="toolbar">
+        <input type="file" id="importFileInput" accept=".json,.csv" />
+        <button id="importBtn" class="btn-primary" type="button">Importar backup</button>
+        <button id="restoreBtn" class="btn-warn" type="button">Restaurar backup</button>
+        <button id="exportJsonBtn" class="btn-primary" type="button">Exportar JSON</button>
+        <button id="exportCsvBtn" class="btn-primary" type="button">Exportar CSV</button>
+        <button id="clearStorageBtn" class="btn-del" type="button">Limpiar caché local</button>
+      </div>
+      <div id="backupPreview" class="alert-box ok" style="display:none;"></div>
+      <p id="backupStatus" class="note">Sin archivo importado aún.</p>
+      <p id="backupMeta" class="note"></p>
+      <div class="stats-grid" style="margin-top:12px;">
+        <div class="stat-box"><h3>Auditoría de integridad</h3><ul id="auditList" class="stat-list"></ul></div>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="dlArtistas"></datalist>
+  <datalist id="dlDiscograficas"></datalist>
+  <datalist id="dlGeneros"></datalist>
+  <datalist id="dlSubgeneros"></datalist>
+  <datalist id="dlEdiciones"></datalist>
+  <datalist id="dlFormatos"></datalist>
+
+  <dialog id="albumDialog">
+    <form id="albumForm" method="dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 id="dialogTitle" style="margin:0;">Álbum</h3>
+        <button type="button" id="applyArtistGenreBtn" class="btn-warn" style="padding:6px 10px; font-size:13px;">Aplicar género del artista</button>
+      </div>
+      <div class="form-grid">
+        <label>Artista o Banda <input name="artista" list="dlArtistas" required /></label>
+        <label>Título <input name="titulo" required /></label>
+        <label>Año (dd/mm/aaaa o aaaa) <input name="anio" /></label>
+        <label>Discográfica <input name="discografica" list="dlDiscograficas" /></label>
+        <label>Género <input name="genero" list="dlGeneros" /></label>
+        <label>Subgénero <input name="subgenero" list="dlSubgeneros" /></label>
+        <label>Edición <input name="edicion" list="dlEdiciones" /></label>
+        <label>Formato <input name="formato" list="dlFormatos" /></label>
+        <label>Repetido
+          <select name="repetido">
+            <option value="No">No</option>
+            <option value="Sí">Sí</option>
+          </select>
+        </label>
+        <label>Motivo <input name="motivo" /></label>
+        <label class="full">URL Portada <input name="portada" /></label>
+      </div>
+      <div id="normAlerts" class="alert-box ok">Sin avisos de normalización.</div>
+      <div class="toolbar" style="margin-top:14px; margin-bottom:0; justify-content:flex-end;">
+        <button type="button" id="cancelDialogBtn" class="btn-del">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = 'bitacora_cds_vinilos_items_v1';
+    const WISHLIST_KEY = 'bitacora_cds_vinilos_wishlist_v1';
+    const META_KEY = 'bitacora_cds_vinilos_meta_v1';
+    const FALLBACK_COVER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#1A365D"/><text x="40" y="45" font-size="14" fill="#63B3ED" text-anchor="middle" font-family="Arial">CD/LP</text></svg>');
+    let items = [];
+    let wishlist = [];
+    let meta = { lastSaved: '', lastSavedCount: 0, lastBackup: '', lastBackupCount: 0 };
+    let pendingBackup = null;
+    let viewMode = 'list';
+    let editingIndex = -1;
+    let collapsedTrees = new Set();
+    let expandedGenres = new Set();
+    let expandedSubgenres = new Set();
+    let expandedStats = new Set();
+    let allCollapsed = false;
+
+    const nowStamp = () => new Date().toLocaleString('es-AR');
+    const normArtist = s => (s || '').trim().replace(/^(The|La|Las|Los|El)\s+/i, '');
+    const parseDate = d => {
+      const m = String(d || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return new Date(`${m[3]}-${m[2]}-${m[1]}`).getTime();
+      const y = String(d || '').match(/\d{4}/);
+      return y ? new Date(`${y[0]}-01-01`).getTime() : 0;
+    };
+    const getYear = d => {
+      const y = String(d || '').match(/\d{4}/);
+      return y ? y[0] : 'Sin año';
+    };
+    const getDecade = d => {
+      const y = String(d || '').match(/\d{4}/);
+      if (!y) return 'Sin año';
+      const yr = Number(y[0]);
+      if (yr < 1950) return 'Anterior a 1950';
+      return `${Math.floor(yr / 10) * 10}s`;
+    };
+    const normalizeRow = (r, i) => ({
+      idInterno: r.idInterno || r.IDInterno || `ALB-${String(i + 1).padStart(4, '0')}`,
+      numeroOrden: r.numeroOrden || r.NumeroOrden || '',
+      titulo: r.titulo || r.Título || r.Titulo || '',
+      artista: r.artista || r['Artista o Banda'] || '',
+      anio: r.anio || r.Año || r.Anio || '',
+      genero: r.genero || r.Género || r.Genero || '',
+      subgenero: r.subgenero || r.Subgénero || r.Subgenero || '',
+      discografica: r.discografica || r.Discográfica || r.Discografica || '',
+      edicion: r.edicion || r.Edición || r.Edicion || '',
+      formato: r.formato || r.Formato || '',
+      repetido: r.repetido || r.Repetido || 'No',
+      motivo: r.motivo || r.Motivo || '',
+      portada: r.portada || r.Portadas || ''
+    });
+    function renumber(list) {
+      return [...list]
+        .map(normalizeRow)
+        .sort((a, b) => normArtist(a.artista).localeCompare(normArtist(b.artista), 'es') || parseDate(a.anio) - parseDate(b.anio))
+        .map((row, i) => ({ ...row, numeroOrden: String(i + 1).padStart(3, '0') }));
+    }
+    function saveMeta() {
+      try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {}
+    }
+    function loadMeta() {
+      try {
+        const raw = localStorage.getItem(META_KEY);
+        if (raw) meta = { ...meta, ...JSON.parse(raw) };
+      } catch {}
+    }
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        meta.lastSaved = nowStamp();
+        meta.lastSavedCount = items.length;
+        saveMeta();
+        renderAudit();
+      } catch {
+        document.getElementById('backupStatus').textContent = 'Aviso: no se pudo guardar en caché local (límite de espacio).';
+      }
+    }
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) return false;
+        items = renumber(parsed);
+        if (!meta.lastSaved) {
+          meta.lastSaved = 'Cargado en sesión';
+          meta.lastSavedCount = items.length;
+          saveMeta();
+        }
+        document.getElementById('backupStatus').textContent = `Cargados ${items.length} discos desde caché local.`;
+        return true;
+      } catch { return false; }
+    }
+    function saveWishlist() {
+      try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist)); } catch {}
+    }
+    function loadWishlist() {
+      try {
+        const raw = localStorage.getItem(WISHLIST_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        wishlist = Array.isArray(parsed) ? parsed : [];
+      } catch { wishlist = []; }
+    }
+    function splitCsvRow(line, sep) {
+      const out = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === sep && !inQuotes) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+    function parseCsv(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const sep = lines[0].includes(';') ? ';' : ',';
+      const headers = splitCsvRow(lines[0], sep).map(h => h.replace(/^"|"$/g, ''));
+      return lines.slice(1).map(line => {
+        const vals = splitCsvRow(line, sep);
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ''; });
+        return obj;
+      });
+    }
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      document.querySelectorAll('[data-jump]').forEach(b => b.classList.toggle('active', b.dataset.jump === tabId));
+      if (tabId === 'generos') renderGenreTree();
+      if (tabId === 'respaldos') renderAudit();
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.jump)));
+
+    function fillDatalist(id, values) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const unique = [...new Set(values.map(v => String(v || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+      el.innerHTML = unique.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+    function syncDatalists() {
+      fillDatalist('dlArtistas', items.map(r => r.artista));
+      fillDatalist('dlDiscograficas', items.map(r => r.discografica));
+      fillDatalist('dlGeneros', items.map(r => r.genero));
+      fillDatalist('dlSubgeneros', items.map(r => r.subgenero));
+      fillDatalist('dlEdiciones', items.map(r => r.edicion));
+      fillDatalist('dlFormatos', [...items.map(r => r.formato), 'CD', 'Vinilo', 'Jewel Case', 'Digipack', 'LP']);
+    }
+
+    function syncLookupSelect() {
+      const sel = document.getElementById('lookupAlbumSelect');
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Seleccioná un álbum...</option>' +
+        items.map((r, i) => `<option value="${i}">${r.numeroOrden} - ${r.artista} - ${r.titulo}</option>`).join('');
+      if (current !== '' && items[Number(current)]) sel.value = current;
+      updateExternalLinks();
+    }
+    function updateExternalLinks() {
+      const artist = document.getElementById('lookupArtistInput').value.trim();
+      const album = document.getElementById('lookupAlbumInput').value.trim();
+      const combined = `${artist} ${album}`.trim();
+
+      const wikiAlbumQuery = album ? `${artist ? artist + ' ' : ''}${album} álbum` : combined;
+      document.getElementById('linkWikiAlbum').href = wikiAlbumQuery
+        ? `https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(wikiAlbumQuery)}`
+        : 'https://es.wikipedia.org/w/index.php?search=';
+      document.getElementById('linkWikiArtist').href = artist
+        ? `https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(artist)}`
+        : 'https://es.wikipedia.org/w/index.php?search=';
+
+      const q = encodeURIComponent(combined);
+      document.getElementById('linkDiscogs').href = combined ? `https://www.discogs.com/search/?q=${q}` : 'https://www.discogs.com/';
+      document.getElementById('linkMusicBrainz').href = combined ? `https://musicbrainz.org/search?query=${q}&type=release` : 'https://musicbrainz.org/';
+      document.getElementById('linkAllMusic').href = combined ? `https://www.allmusic.com/search/all/${q}` : 'https://www.allmusic.com/';
+      document.getElementById('linkYouTube').href = combined ? `https://www.youtube.com/results?search_query=${q}` : 'https://www.youtube.com/';
+      document.getElementById('linkGenius').href = combined ? `https://genius.com/search?q=${q}` : 'https://genius.com/';
+      document.getElementById('linkCoverSearch').href = combined ? `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(combined + ' cover')}` : 'https://www.google.com/search?tbm=isch';
+    }
+    document.getElementById('lookupAlbumSelect').addEventListener('change', e => {
+      const r = items[Number(e.target.value)];
+      if (r) {
+        document.getElementById('lookupArtistInput').value = r.artista || '';
+        document.getElementById('lookupAlbumInput').value = r.titulo || '';
+        document.getElementById('lookupStatus').textContent = `Seleccionado: #${r.numeroOrden} (${r.anio || 's/f'} • ${r.discografica || 'sin sello'}).`;
+      }
+      updateExternalLinks();
+    });
+    ['lookupArtistInput', 'lookupAlbumInput'].forEach(id =>
+      document.getElementById(id).addEventListener('input', updateExternalLinks)
+    );
+    document.getElementById('copyLookupBtn').addEventListener('click', async () => {
+      const text = `${document.getElementById('lookupArtistInput').value.trim()} ${document.getElementById('lookupAlbumInput').value.trim()}`.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('lookupStatus').textContent = `Copiado: "${text}".`;
+      } catch {
+        document.getElementById('lookupStatus').textContent = 'No se pudo copiar automáticamente en este navegador.';
+      }
+    });
+    document.getElementById('jumpCatalogBtn').addEventListener('click', () => {
+      const selIdx = document.getElementById('lookupAlbumSelect').value;
+      const r = items[Number(selIdx)];
+      document.getElementById('searchInput').value = r ? r.titulo : document.getElementById('lookupAlbumInput').value.trim();
+      switchTab('catalogo');
+      render();
+    });
+    document.getElementById('editLookupBtn').addEventListener('click', () => {
+      const idx = Number(document.getElementById('lookupAlbumSelect').value);
+      if (Number.isInteger(idx) && idx >= 0 && items[idx]) openEdit(idx);
+    });
+
+    function renderWishlist() {
+      const body = document.getElementById('wishBody');
+      body.innerHTML = wishlist.length
+        ? wishlist.map((w, i) => `
+          <tr>
+            <td><strong>${w.artista}</strong></td>
+            <td>${w.titulo}</td>
+            <td>${w.formato ? `<span class="chip">${w.formato}</span>` : ''}</td>
+            <td>${w.nota || ''}</td>
+            <td>
+              <div class="actions">
+                <button class="btn-edit" type="button" onclick="promoteWish(${i})">Pasar a catálogo</button>
+                <button class="btn-del" type="button" onclick="deleteWish(${i})">Quitar</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="5" class="note">No hay álbumes en la lista de deseos.</td></tr>';
+    }
+    window.deleteWish = i => {
+      wishlist.splice(i, 1);
+      saveWishlist();
+      renderWishlist();
+    };
+    window.promoteWish = i => {
+      const w = wishlist[i];
+      if (!w) return;
+      openEdit(-1);
+      const f = document.getElementById('albumForm');
+      f.elements.artista.value = w.artista || '';
+      f.elements.titulo.value = w.titulo || '';
+      f.elements.formato.value = w.formato || '';
+      f.elements.motivo.value = w.nota || '';
+      evaluateFormAlerts();
+    };
+    document.getElementById('wishForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const artist = document.getElementById('wishArtist').value.trim();
+      const title = document.getElementById('wishTitle').value.trim();
+      const format = document.getElementById('wishFormat').value.trim();
+      const notes = document.getElementById('wishNotes').value.trim();
+      if (!artist || !title) return;
+      wishlist.push({ artista: artist, titulo: title, formato: format, nota: notes });
+      saveWishlist();
+      renderWishlist();
+      e.target.reset();
+    });
+
+    function syncFormatFilter() {
+      const sel = document.getElementById('filterFormat');
+      const current = sel.value;
+      const formats = [...new Set(items.map(r => r.formato).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+      sel.innerHTML = '<option value="">Formato: Todos</option>' + formats.map(f => `<option value="${f}">${f}</option>`).join('');
+      sel.value = formats.includes(current) ? current : '';
+    }
+    function matchesQuery(r, q) {
+      if (!q) return true;
+      const decadeMatch = q.match(/^(\d{4})$/);
+      const year = String(r.anio || '');
+      const hayDecade = decadeMatch && year.slice(-4) >= decadeMatch[1] && year.slice(-4) <= String(Number(decadeMatch[1]) + 9);
+      return hayDecade || Object.values(r).some(v => String(v).toLowerCase().includes(q));
+    }
+    function fillStatList(elId, getter, expandable = false) {
+      const total = items.length || 1;
+      const groups = new Map();
+      items.forEach((r, idx) => {
+        const k = getter(r) || 'Sin dato';
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push({ ...r, _idx: idx });
+      });
+      const rows = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+      document.getElementById(elId).innerHTML = rows.length
+        ? rows.map(([k, list]) => {
+            const v = list.length;
+            const pct = ((v / total) * 100).toFixed(1);
+            if (!expandable) {
+              return `<li><div class="stat-row-btn" style="cursor:default;"><span>${k}</span><strong>${v} (${pct}%)</strong></div></li>`;
+            }
+            const key = `${elId}:::${k}`;
+            const isOpen = expandedStats.has(key);
+            const keyEsc = key.replace(/'/g, "\\'");
+            return `
+              <li>
+                <button type="button" class="stat-row-btn" onclick="toggleStatRow('${keyEsc}')">
+                  <span>${isOpen ? '▾ ' : '▸ '}${k}</span>
+                  <strong>${v} (${pct}%)</strong>
+                </button>
+                ${isOpen ? `
+                  <ul class="stat-albums">
+                    ${list.map(r => `
+                      <li class="tree-album-row">
+                        <span>#${r.numeroOrden} • ${r.artista} — ${r.titulo} (${getYear(r.anio)})</span>
+                        <button type="button" class="tree-album-btn" onclick="openAlbumInCatalog(${r._idx})">Ver</button>
+                      </li>
+                    `).join('')}
+                  </ul>
+                ` : ''}
+              </li>
+            `;
+          }).join('')
+        : '<li><span>Sin datos</span></li>';
+    }
+    window.toggleStatRow = key => {
+      if (expandedStats.has(key)) expandedStats.delete(key);
+      else expandedStats.add(key);
+      render();
+    };
+    function getVarValue(r, key) {
+      if (key === 'anio') return getYear(r.anio);
+      if (key === 'decada') return getDecade(r.anio);
+      return r[key] || 'Sin dato';
+    }
+    function renderCrossStats() {
+      const varA = document.getElementById('crossVarA').value;
+      const varB = document.getElementById('crossVarB').value;
+      if (!items.length) {
+        document.getElementById('crossTableWrap').innerHTML = '<p class="note" style="padding:10px;">Importá un backup para ver la matriz cruzada.</p>';
+        return;
+      }
+      const keysA = [...new Set(items.map(r => getVarValue(r, varA)))].sort((a, b) => a.localeCompare(b, 'es'));
+      const keysB = [...new Set(items.map(r => getVarValue(r, varB)))].sort((a, b) => a.localeCompare(b, 'es'));
+      const matrix = {};
+      keysA.forEach(a => { matrix[a] = {}; keysB.forEach(b => { matrix[a][b] = 0; }); });
+      items.forEach(r => { matrix[getVarValue(r, varA)][getVarValue(r, varB)]++; });
+      const thead = `<tr><th>${varA} \\ ${varB}</th>${keysB.map(b => `<th>${b}</th>`).join('')}<th>Total</th></tr>`;
+      const tbody = keysA.map(a => {
+        const sumA = keysB.reduce((acc, b) => acc + matrix[a][b], 0);
+        return `<tr><td><strong>${a}</strong></td>${keysB.map(b => `<td>${matrix[a][b] || ''}</td>`).join('')}<td><strong>${sumA}</strong></td></tr>`;
+      }).join('');
+      document.getElementById('crossTableWrap').innerHTML = `<table><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+    }
+
+    function renderAudit() {
+      const noCover = items.filter(r => !r.portada).length;
+      const noYear = items.filter(r => !r.anio).length;
+      const noSub = items.filter(r => r.genero && !r.subgenero).length;
+      const repNoMotive = items.filter(r => r.repetido === 'Sí' && !r.motivo).length;
+
+      const savedText = meta.lastSaved
+        ? `${meta.lastSaved} (${meta.lastSavedCount ?? items.length} discos)`
+        : 'sin registro';
+      const backupText = meta.lastBackup
+        ? `${meta.lastBackup} (${meta.lastBackupCount ?? 0} discos)`
+        : 'sin registro';
+
+      document.getElementById('backupMeta').textContent =
+        `Último guardado local: ${savedText} • Último backup exportado: ${backupText}`;
+
+      document.getElementById('auditList').innerHTML = [
+        `<li><span>Sin portada</span><strong>${noCover}</strong></li>`,
+        `<li><span>Sin año</span><strong>${noYear}</strong></li>`,
+        `<li><span>Con género pero sin subgénero</span><strong>${noSub}</strong></li>`,
+        `<li><span>Repetido (Sí) sin motivo</span><strong>${repNoMotive}</strong></li>`
+      ].join('');
+    }
+
+    async function inspectBackupFile(file) {
+      const preview = document.getElementById('backupPreview');
+      pendingBackup = null;
+      if (!file) {
+        preview.style.display = 'none';
+        return;
+      }
+      try {
+        const text = await file.text();
+        let arr = [];
+        const isCsv = file.name.toLowerCase().endsWith('.csv');
+        if (isCsv) arr = parseCsv(text);
+        else {
+          const raw = JSON.parse(text);
+          arr = Array.isArray(raw) ? raw : (raw.items || raw.coleccion || []);
+        }
+        if (!Array.isArray(arr) || !arr.length) {
+          preview.className = 'alert-box';
+          preview.style.display = 'block';
+          preview.textContent = `Vista previa: "${file.name}" no contiene registros válidos.`;
+          return;
+        }
+        pendingBackup = { name: file.name, format: isCsv ? 'CSV' : 'JSON', records: arr };
+        preview.className = 'alert-box ok';
+        preview.style.display = 'block';
+        preview.textContent = `Vista previa: "${file.name}" (${pendingBackup.format}) • ${arr.length} discos listos para importar o restaurar.`;
+      } catch {
+        preview.className = 'alert-box';
+        preview.style.display = 'block';
+        preview.textContent = `Vista previa: no se pudo leer "${file.name}".`;
+      }
+    }
+
+    function applyBackup(modeLabel) {
+      const f = document.getElementById('importFileInput').files[0];
+      if (!f) {
+        document.getElementById('backupStatus').textContent = 'Seleccioná un archivo .json o .csv primero.';
+        return;
+      }
+      if (!pendingBackup || pendingBackup.name !== f.name) {
+        document.getElementById('backupStatus').textContent = 'El archivo no pasó la vista previa o no contiene registros válidos.';
+        return;
+      }
+      const count = pendingBackup.records.length;
+      if (items.length && !confirm(`${modeLabel}: se encontraron ${count} discos en ${pendingBackup.name}. ¿Reemplazar los ${items.length} actuales en caché local?`)) {
+        return;
+      }
+      items = renumber(pendingBackup.records);
+      saveToStorage();
+      syncDatalists();
+      syncFormatFilter();
+      render();
+      switchTab('catalogo');
+      document.getElementById('backupStatus').textContent =
+        `${modeLabel}: ${items.length} discos cargados desde ${pendingBackup.name} (guardados en caché local).`;
+    }
+
+    function renderGenreTree() {
+      const wrap = document.getElementById('genreTreeWrap');
+      const sel = document.getElementById('treeGenreFilter');
+      if (!items.length) {
+        wrap.innerHTML = '<p class="note">Importá un backup para ver el árbol de géneros.</p>';
+        return;
+      }
+      const map = new Map();
+      items.forEach((r, idx) => {
+        const g = r.genero || 'Sin género';
+        const s = r.subgenero || 'Sin subgénero';
+        if (!map.has(g)) map.set(g, { albums: [], subs: new Map() });
+        const entry = map.get(g);
+        const rec = { ...r, _idx: idx };
+        entry.albums.push(rec);
+        if (!entry.subs.has(s)) entry.subs.set(s, []);
+        entry.subs.get(s).push(rec);
+      });
+
+      const currentFilter = sel.value;
+      const genresSorted = [...map.entries()].sort((a, b) => b[1].albums.length - a[1].albums.length);
+      sel.innerHTML = '<option value="">Todos los géneros</option>' +
+        genresSorted.map(([g, d]) => `<option value="${g}">${g} (${d.albums.length})</option>`).join('');
+      sel.value = map.has(currentFilter) ? currentFilter : '';
+
+      const visibleGenres = genresSorted.filter(([g]) => !sel.value || g === sel.value);
+      wrap.innerHTML = visibleGenres.map(([g, d]) => {
+        const isCollapsed = collapsedTrees.has(g);
+        const isGenreOpen = expandedGenres.has(g);
+        const subsSorted = [...d.subs.entries()].sort((a, b) => b[1].length - a[1].length);
+        const gEsc = g.replace(/'/g, "\\'");
+        return `
+          <article class="tree-node ${sel.value === g ? 'active-focus' : ''}">
+            <div class="tree-head">
+              <span>${g} <span class="chip">${d.albums.length}</span></span>
+              <div class="tree-head-actions">
+                <button type="button" class="btn-edit" onclick="toggleGenreAlbums('${gEsc}')">${isGenreOpen ? 'Ocultar' : 'Álbumes'}</button>
+                <button type="button" class="btn-edit" onclick="toggleTreeNode('${gEsc}')">${isCollapsed ? '+' : '−'}</button>
+              </div>
+            </div>
+            ${isGenreOpen ? `
+              <ul class="tree-genre-albums">
+                ${d.albums.map(r => `
+                  <li class="tree-album-row">
+                    <span>#${r.numeroOrden} • ${r.artista} — ${r.titulo} (${getYear(r.anio)})</span>
+                    <button type="button" class="tree-album-btn" onclick="openAlbumInCatalog(${r._idx})">Ver</button>
+                  </li>
+                `).join('')}
+              </ul>
+            ` : ''}
+            ${isCollapsed ? '' : `
+              <ul class="tree-branches">
+                ${subsSorted.map(([s, list]) => {
+                  const key = `${g}:::${s}`;
+                  const isOpen = expandedSubgenres.has(key);
+                  return `
+                    <li class="tree-branch-item">
+                      <button type="button" class="tree-branch" onclick="toggleSubgenreAlbums('${key.replace(/'/g, "\\'")}')">
+                        <span>${s}</span>
+                        <strong>${list.length}</strong>
+                      </button>
+                      ${isOpen ? `
+                        <ul class="tree-albums">
+                          ${list.map(r => `
+                            <li class="tree-album-row">
+                              <span>#${r.numeroOrden} • ${r.artista} — ${r.titulo} (${getYear(r.anio)})</span>
+                              <button type="button" class="tree-album-btn" onclick="openAlbumInCatalog(${r._idx})">Ver</button>
+                            </li>
+                          `).join('')}
+                        </ul>
+                      ` : ''}
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            `}
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.toggleTreeNode = genre => {
+      if (collapsedTrees.has(genre)) collapsedTrees.delete(genre);
+      else collapsedTrees.add(genre);
+      renderGenreTree();
+    };
+    window.toggleGenreAlbums = genre => {
+      if (expandedGenres.has(genre)) expandedGenres.delete(genre);
+      else expandedGenres.add(genre);
+      renderGenreTree();
+    };
+    window.toggleSubgenreAlbums = key => {
+      if (expandedSubgenres.has(key)) expandedSubgenres.delete(key);
+      else expandedSubgenres.add(key);
+      renderGenreTree();
+    };
+    window.openAlbumInCatalog = idx => {
+      const r = items[idx];
+      if (!r) return;
+      document.getElementById('searchInput').value = r.titulo || '';
+      document.getElementById('filterRepeated').value = '';
+      document.getElementById('filterFormat').value = '';
+      switchTab('catalogo');
+      render();
+    };
+
+    document.getElementById('treeGenreFilter').addEventListener('change', renderGenreTree);
+    document.getElementById('toggleAllTreesBtn').addEventListener('click', () => {
+      const genres = [...new Set(items.map(r => r.genero || 'Sin género'))];
+      allCollapsed = !allCollapsed;
+      collapsedTrees = allCollapsed ? new Set(genres) : new Set();
+      renderGenreTree();
+    });
+
+    function evaluateFormAlerts() {
+      const f = document.getElementById('albumForm');
+      const box = document.getElementById('normAlerts');
+      const artist = f.elements.artista.value.trim();
+      const title = f.elements.titulo.value.trim();
+      const format = f.elements.formato.value.trim();
+      const genre = f.elements.genero.value.trim();
+      const subgenre = f.elements.subgenero.value.trim();
+      const repeated = f.elements.repetido.value;
+      const motive = f.elements.motivo.value.trim();
+      const warnings = [];
+
+      if (genre && !subgenre) warnings.push('Falta completar Subgénero.');
+      if (repeated === 'Sí' && !motive) warnings.push('Marcado como Repetido (Sí) sin Motivo.');
+
+      if (artist && title) {
+        const dup = items.find((r, i) =>
+          i !== editingIndex &&
+          r.artista.trim().toLowerCase() === artist.toLowerCase() &&
+          r.titulo.trim().toLowerCase() === title.toLowerCase() &&
+          (!format || r.formato.trim().toLowerCase() === format.toLowerCase())
+        );
+        if (dup) warnings.push(`Posible duplicado: ya existe #${dup.numeroOrden} (${dup.formato || 'sin formato'}).`);
+      }
+
+      if (artist) {
+        const match = items.find(r => normArtist(r.artista).toLowerCase() === normArtist(artist).toLowerCase() && r.genero);
+        if (match && (match.genero !== genre || (match.subgenero && match.subgenero !== subgenre))) {
+          warnings.push(`El artista ya figura como ${match.genero}${match.subgenero ? ' / ' + match.subgenero : ''}.`);
+        }
+      }
+
+      if (!warnings.length) {
+        box.className = 'alert-box ok';
+        box.textContent = 'Sin avisos de normalización.';
+      } else {
+        box.className = 'alert-box';
+        box.textContent = warnings.join(' ');
+      }
+    }
+
+    document.getElementById('applyArtistGenreBtn').addEventListener('click', () => {
+      const f = document.getElementById('albumForm');
+      const artist = f.elements.artista.value.trim();
+      if (!artist) return;
+      const match = items.find(r => normArtist(r.artista).toLowerCase() === normArtist(artist).toLowerCase() && r.genero);
+      if (!match) return;
+      f.elements.genero.value = match.genero || '';
+      f.elements.subgenero.value = match.subgenero || '';
+      evaluateFormAlerts();
+    });
+
+    ['artista','titulo','formato','genero','subgenero','repetido','motivo'].forEach(name => {
+      document.getElementById('albumForm').elements[name].addEventListener('input', evaluateFormAlerts);
+      document.getElementById('albumForm').elements[name].addEventListener('change', evaluateFormAlerts);
+    });
+
+    function render() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const rep = document.getElementById('filterRepeated').value;
+      const fmt = document.getElementById('filterFormat').value;
+
+      const filtered = items.filter(r =>
+        (!rep || r.repetido === rep) &&
+        (!fmt || r.formato === fmt) &&
+        matchesQuery(r, q)
+      );
+
+      document.getElementById('headerCount').textContent = items.length;
+      document.getElementById('headerSubtitle').textContent = `${items.length} álbumes catalogados • Orden alfabético y cronológico`;
+      document.getElementById('countInfo').textContent = filtered.length === items.length
+        ? `Mostrando la colección completa: ${items.length} álbumes`
+        : `Mostrando ${filtered.length} de ${items.length} álbumes`;
+
+      const listEl = document.getElementById('catalogBody');
+      const gridEl = document.getElementById('gridView');
+
+      listEl.innerHTML = filtered.map(r => {
+        const idx = items.indexOf(r);
+        const genSub = r.subgenero && r.subgenero !== r.genero ? `${r.genero} / ${r.subgenero}` : (r.genero || '');
+        return `
+          <tr>
+            <td class="num">${r.numeroOrden}</td>
+            <td><img class="cover" src="${r.portada || FALLBACK_COVER}" onerror="this.src='${FALLBACK_COVER}'" alt="Portada" /></td>
+            <td><strong>${r.artista}</strong></td>
+            <td><strong>${r.titulo}</strong><span class="sub">${r.discografica || ''}</span></td>
+            <td><span class="year-link">${r.anio}</span></td>
+            <td><strong>${genSub}</strong></td>
+            <td><span class="chip">${r.formato || ''}</span></td>
+            <td>${r.edicion || ''}</td>
+            <td>${r.repetido || 'No'}</td>
+            <td>
+              <div class="actions">
+                <button class="btn-edit" type="button" onclick="openEdit(${idx})">Editar</button>
+                <button class="btn-del" type="button" onclick="deleteItem(${idx})">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      gridEl.innerHTML = filtered.map(r => `
+        <article class="card">
+          <img src="${r.portada || FALLBACK_COVER}" onerror="this.src='${FALLBACK_COVER}'" alt="Portada" />
+          <div class="card-title">${r.numeroOrden} • ${r.titulo}</div>
+          <div class="card-artist">${r.artista} (${r.anio || 's/f'})</div>
+          <div><span class="chip">${r.formato || 'Sin formato'}</span></div>
+        </article>
+      `).join('');
+
+      document.getElementById('listView').style.display = viewMode === 'list' ? 'block' : 'none';
+      gridEl.style.display = viewMode === 'grid' ? 'grid' : 'none';
+
+      fillStatList('statYear', r => getYear(r.anio), true);
+      fillStatList('statDecades', r => getDecade(r.anio), true);
+      fillStatList('statLabels', r => r.discografica, true);
+      fillStatList('statEditions', r => r.edicion, true);
+      fillStatList('statFormats', r => r.formato, true);
+      fillStatList('statGenres', r => r.genero, true);
+      fillStatList('statMotives', r => r.motivo || (r.repetido === 'No' ? 'Sin motivo' : 'Sin dato'), true);
+      fillStatList('statRepeated', r => r.repetido || 'No', true);
+      fillStatList('statSubgenres', r => r.subgenero, true);
+
+      fillStatList('discLabels', r => r.discografica, false);
+      fillStatList('discEditions', r => r.edicion, false);
+
+      syncLookupSelect();
+      renderCrossStats();
+      renderAudit();
+      if (document.getElementById('generos').classList.contains('active')) renderGenreTree();
+    }
+
+    window.openEdit = idx => {
+      editingIndex = idx;
+      const r = items[idx] || {};
+      const f = document.getElementById('albumForm');
+      document.getElementById('dialogTitle').textContent = idx >= 0 ? `Editar #${r.numeroOrden}` : 'Nuevo Álbum';
+      ['artista','titulo','anio','discografica','genero','subgenero','edicion','formato','repetido','motivo','portada'].forEach(k => {
+        f.elements[k].value = r[k] || (k === 'repetido' ? 'No' : '');
+      });
+      evaluateFormAlerts();
+      document.getElementById('albumDialog').showModal();
+    };
+    window.deleteItem = idx => {
+      if (!confirm('¿Eliminar este álbum?')) return;
+      items.splice(idx, 1);
+      items = renumber(items);
+      saveToStorage();
+      syncDatalists();
+      syncFormatFilter();
+      render();
+    };
+
+    document.getElementById('newAlbumBtn').addEventListener('click', () => openEdit(-1));
+    document.getElementById('cancelDialogBtn').addEventListener('click', () => document.getElementById('albumDialog').close());
+    document.getElementById('albumForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target;
+      const obj = {};
+      ['artista','titulo','anio','discografica','genero','subgenero','edicion','formato','repetido','motivo','portada'].forEach(k => {
+        obj[k] = f.elements[k].value.trim();
+      });
+      if (editingIndex >= 0) items[editingIndex] = { ...items[editingIndex], ...obj };
+      else items.push(obj);
+      items = renumber(items);
+      saveToStorage();
+      syncDatalists();
+      syncFormatFilter();
+      render();
+      document.getElementById('albumDialog').close();
+    });
+
+    document.getElementById('listBtn').addEventListener('click', () => { viewMode = 'list'; document.getElementById('listBtn').classList.add('active'); document.getElementById('gridBtn').classList.remove('active'); render(); });
+    document.getElementById('gridBtn').addEventListener('click', () => { viewMode = 'grid'; document.getElementById('gridBtn').classList.add('active'); document.getElementById('listBtn').classList.remove('active'); render(); });
+
+    ['searchInput', 'filterRepeated', 'filterFormat'].forEach(id => document.getElementById(id).addEventListener('input', render));
+    ['crossVarA', 'crossVarB'].forEach(id => document.getElementById(id).addEventListener('change', renderCrossStats));
+
+    document.getElementById('importFileInput').addEventListener('change', e => inspectBackupFile(e.target.files[0]));
+    document.getElementById('importBtn').addEventListener('click', () => applyBackup('Importación'));
+    document.getElementById('restoreBtn').addEventListener('click', () => applyBackup('Restauración'));
+
+    document.getElementById('clearStorageBtn').addEventListener('click', () => {
+      if (!confirm('¿Borrar la caché local de la bitácora? (Tu archivo en Respaldos no se toca).')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      items = [];
+      syncDatalists();
+      syncFormatFilter();
+      render();
+      document.getElementById('backupStatus').textContent = 'Caché local limpiada.';
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bitacora-respaldo.json';
+      a.click();
+      meta.lastBackup = nowStamp();
+      meta.lastBackupCount = items.length;
+      saveMeta();
+      renderAudit();
+    });
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const cols = ['idInterno','numeroOrden','titulo','artista','anio','genero','subgenero','discografica','edicion','formato','repetido','motivo','portada'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [cols.join(';'), ...items.map(r => cols.map(c => esc(r[c])).join(';'))].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bitacora-respaldo.csv';
+      a.click();
+      meta.lastBackup = nowStamp();
+      meta.lastBackupCount = items.length;
+      saveMeta();
+      renderAudit();
+    });
+
+    loadMeta();
+    loadWishlist();
+    renderWishlist();
+    if (loadFromStorage()) {
+      syncDatalists();
+      syncFormatFilter();
+      render();
+    } else {
+      syncDatalists();
+      syncLookupSelect();
+      renderAudit();
+    }
+  </script>
+</body>
+</html>
