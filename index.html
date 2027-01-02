@@ -3,10 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1A365D" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" type="image/x-icon" href="./Bit%C3%A1cora%20de%20Cds%20y%20Vinilos.ico" />
-  <link rel="apple-touch-icon" href="./Bit%C3%A1cora%20de%20Cds%20y%20Vinilos.ico" />
   <title>Bitácora de Cds y Vinilos Web</title>
   <style>
     * { box-sizing: border-box; }
@@ -250,6 +246,7 @@
 
     <section id="discografia" class="panel">
       <h2>Discográficas y Edición</h2>
+      <p class="note">Hacé clic en una discográfica o edición para desplegar sus álbumes.</p>
       <div class="stats-grid">
         <div class="stat-box"><h3>Discográficas (cantidad y %)</h3><ul id="discLabels" class="stat-list"></ul></div>
         <div class="stat-box"><h3>Edición / Países (cantidad y %)</h3><ul id="discEditions" class="stat-list"></ul></div>
@@ -1023,8 +1020,8 @@
       fillStatList('statRepeated', r => r.repetido || 'No', true);
       fillStatList('statSubgenres', r => r.subgenero, true);
 
-      fillStatList('discLabels', r => r.discografica, false);
-      fillStatList('discEditions', r => r.edicion, false);
+      fillStatList('discLabels', r => r.discografica, true);
+      fillStatList('discEditions', r => r.edicion, true);
 
       syncLookupSelect();
       renderCrossStats();
